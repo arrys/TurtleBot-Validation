@@ -1,4 +1,4 @@
-# TurtleBot Navigation
+# TurtleBot Validation
 
 This project tests how architecture descriptions are transformed into a TurtleBot that uses a lidar to find its way.
 

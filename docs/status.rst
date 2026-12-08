@@ -71,10 +71,11 @@ Validation with read-only RoboChart
   occluded scan triggers a plan and the simulator enters spin mode.
   Control is outside this test path.
 * **Simulator to Control over native rpclpy — verified at the process
-  input.** The simulator sent its original lidar sequence directly on
-  the modeled platform port, and the generated Control process recorded
-  it unchanged. The bridge was stopped. The Control state machine
-  remained idle and emitted neither ``laserScan`` nor a spin command.
+  input.** The smoke test exercised the modeled platform port in a
+  freshly regenerated app with the bridge stopped. The Control process
+  recorded all 360 readings unchanged, including the 300 infinite
+  readings from global occlusion. The Control state machine remained
+  idle and emitted neither ``laserScan`` nor a spin command.
 
 Minor issues
 ------------
