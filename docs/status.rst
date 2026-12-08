@@ -18,13 +18,17 @@ Assessment as of 8 December 2026.
      - Verified with a built-in import warning
      - RoboTransform exported the TurtleBot AADL bundle and reported
        that it could not find a standalone file for the built-in
-       RoboChart package ``sequence_toolkit``.
+       RoboChart package ``sequence_toolkit``. The lidar ports in
+       ``Control.aadl`` and ``Turtlebot.aadl`` now use
+       ``messages::RealSequence``. Reloading the AADL bundle preserves
+       the sequence of real values.
    * - Generate Python from AADL
      - Verified
-     - Both the exported AADL directory and JSON model produced Python
-       that compiled. The simulator run uses the directory input. The
-       generated Python simulates the built-in sequence toolkit functions
-       used by the navigation model.
+     - After the lidar type fix, both the exported AADL directory and
+       JSON model produced Python that compiled. The simulator smoke
+       test passed with the regenerated directory-based app and the
+       bridge. The generated Python simulates the built-in sequence
+       toolkit functions used by the navigation model.
    * - Send simulator lidar scans to the app
      - Verified
      - An occluded scan reached the generated Monitor through Redis.
@@ -41,6 +45,11 @@ Assessment as of 8 December 2026.
        together. Turning on occlusion and random walk in the dashboard
        produced a spin plan that reached the simulator. The generated
        app is mounted read-only and can be regenerated separately.
+   * - Run directly through Control
+     - Pending
+     - See the :doc:`proposed Control patch <control-patch>`. The direct
+       path also needs matching native rpclpy platform endpoints in the
+       generated app and simulator.
    * - Validate navigation more broadly
      - Pending
      - The smoke test covers one simulator scenario. Navigation across

@@ -21,4 +21,4 @@ doc = ["sphinx", "sphinx-rtd-theme"]
 sim = ["rpclpy>=1.0.4,<2", "redis>=5,<9", "dash>=3,<5", "dash-bootstrap-components>=2,<3", "numpy", "paho-mqtt"]
 
 [tool.uv.sources]
-robotransform = { git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git", rev = "2c9988ae8e8a10ee3606a8f6a69dfa7a9f1f732f" }
+robotransform = { git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git", rev = "eca71203eba98332d0c0e707808a4f56f234474b" }

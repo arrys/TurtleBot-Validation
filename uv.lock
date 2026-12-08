@@ -675,7 +675,7 @@ wheels = [
 [[package]]
 name = "robotransform"
 version = "0.1.8"
-source = { git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git?rev=2c9988ae8e8a10ee3606a8f6a69dfa7a9f1f732f#2c9988ae8e8a10ee3606a8f6a69dfa7a9f1f732f" }
+source = { git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git?rev=eca71203eba98332d0c0e707808a4f56f234474b#eca71203eba98332d0c0e707808a4f56f234474b" }
 dependencies = [
     { name = "arklog" },
     { name = "textx" },
@@ -875,7 +875,7 @@ sim = [
 
 [package.metadata]
 requires-dist = [
-    { name = "robotransform", git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git?rev=2c9988ae8e8a10ee3606a8f6a69dfa7a9f1f732f" },
+    { name = "robotransform", git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git?rev=eca71203eba98332d0c0e707808a4f56f234474b" },
     { name = "textx", specifier = ">=4.2.3,<5" },
 ]
 
