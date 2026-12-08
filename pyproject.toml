@@ -1,0 +1,20 @@
+[build-system]
+requires = ["uv_build>=0.10,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "turtlebot-validation"
+version = "0.1.0"
+description = "Convert the TurtleBot RoboChart models to AADL."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = ["robotransform==0.1.8", "textx>=4.2.3,<5"]
+
+[project.scripts]
+turtlebot-to-aadl = "turtlebot_validation.cli:main"
+
+[dependency-groups]
+doc = ["sphinx", "sphinx-rtd-theme"]
+
+[tool.uv.sources]
+robotransform = { git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git", rev = "2c9988ae8e8a10ee3606a8f6a69dfa7a9f1f732f" }
