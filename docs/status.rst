@@ -50,3 +50,15 @@ Assessment as of 8 December 2026.
 CI checks the Compose configuration, builds the runtime image, and builds
 the Sphinx docs. The simulator smoke test runs locally because the model
 and simulator checkouts and the RoboTransform dependency need SSH access.
+
+Minor issues
+------------
+
+**Lidar scan interface mismatch.** RoboChart declares the typed event
+``laserScan : LaserScan`` in ``Control.rct``. The wrapper module in
+``Turtlebot.rct`` connects that event from Control to Adaptation.
+RoboTransform uses the model's event name on the generated rpclpy topic,
+which carries a knowledge reference. The simulator publishes raw JSON on
+``/Scan``. The bridge handles this mismatch in Compose. A direct test
+with the bridge stopped showed that the generated app did not consume
+the simulator scan.
