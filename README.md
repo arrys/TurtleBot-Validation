@@ -19,4 +19,4 @@ uv run --locked turtlebot-to-aadl
 uv run --locked turtlebot-to-python
 ```
 
-The AADL files go in `output/aadl` and the Python files go in `output/python`. See the [Sphinx guide](docs/index.rst).
+The AADL files go in `output/aadl` and the Python files go in `output/python`. See the [Sphinx guide](docs/index.rst) to run the generated app with the lidar simulator.

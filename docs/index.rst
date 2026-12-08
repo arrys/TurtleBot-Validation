@@ -37,8 +37,53 @@ roles and communication settings with the `rpio-HelloWorldv5 example
 <https://github.com/saharnn96/rpio-HelloWorldv5/tree/77333b6f69f92f4d2ae8298927edeb7a13267955>`_
 and the `Navigation Case Study Realisation
 <https://github.com/UoY-RoboStar/navigation-case-study/tree/main/Realisation>`_.
-Running the generated application requires ``rpclpy`` and Redis. Simulator
-integration requires matching the simulator's topics and data formats.
+
+Run with the lidar simulator
+----------------------------
+
+Generate the AADL and Python files with the commands above. Then install
+the simulator dependencies and check out the simulator revision used by
+the integration test. This needs SSH access to the simulator repository.
+
+.. code-block:: bash
+
+   uv sync --locked --group sim
+   git clone git@github.com:saharnn96/Turtlebot_LidarOcclusion_Simulator.git output/lidar-simulator
+   git -C output/lidar-simulator checkout --detach cad7010f3fa0df63a4cc3a110d1834a947e94e7e
+   docker run --rm -d --name turtlebot-validation-redis -p 127.0.0.1:6379:6379 redis:7.4-alpine
+
+Run one command per terminal from the repository root.
+
+.. code-block:: bash
+
+   uv run --no-sync python output/python/main.py
+   uv run --no-sync turtlebot-bridge
+   uv run --no-sync turtlebot-simulator output/lidar-simulator/dash_turtlebotsim.py
+
+Open the dashboard at ``http://127.0.0.1:8050``. Turn on lidar occlusion
+and start a route on the map or enable random walk so the simulator sends
+scans. When the generated app accepts an adaptation plan, the bridge
+prints ``Sent generated spin plan`` and the dashboard switches to spin mode.
+Stop the three commands with Ctrl+C, then run
+``docker stop turtlebot-validation-redis``.
+
+The bridge feeds scans into the generated Adaptation input because the
+model's Control state machine has no scan handler. It sends the generated
+Execute node's spin plan to the simulator. The upstream dashboard uses the
+first command as its waypoint sweep. The bridge and dashboard launcher live
+in this project's source tree, so you can regenerate ``output/python``.
+
+Test the round trip
+~~~~~~~~~~~~~~~~~~~
+
+With Redis running and the three terminal commands stopped, run the smoke
+test. It starts the generated app and bridge, publishes an occluded scan
+from the upstream simulator, and checks that the simulator applies the
+generated plan. Logs go in ``output/simulator-smoke``.
+
+.. code-block:: bash
+
+   uv run --no-sync python tests/simulator_smoke.py output/lidar-simulator/dash_turtlebotsim.py
 
 Build the docs
 --------------

@@ -13,9 +13,12 @@ dependencies = ["robotransform==0.1.8", "textx>=4.2.3,<5"]
 [project.scripts]
 turtlebot-to-aadl = "turtlebot_validation.cli:main"
 turtlebot-to-python = "turtlebot_validation.cli:to_python"
+turtlebot-bridge = "turtlebot_validation.simulator:main"
+turtlebot-simulator = "turtlebot_validation.simulator:dashboard"
 
 [dependency-groups]
 doc = ["sphinx", "sphinx-rtd-theme"]
+sim = ["rpclpy>=1.0.4,<2", "redis>=5,<9", "dash>=3,<5", "dash-bootstrap-components>=2,<3", "numpy", "paho-mqtt"]
 
 [tool.uv.sources]
 robotransform = { git = "ssh://git@git.rys.app:56785/phd/robosapiens/robotransform.git", rev = "2c9988ae8e8a10ee3606a8f6a69dfa7a9f1f732f" }
