@@ -1,10 +1,14 @@
-Proposed RoboChart Control patch
-================================
+Control limitation in the upstream model
+========================================
 
+This project uses the upstream RoboChart models as read-only inputs.
 The ``Control`` controller declares sensor and movement interfaces, but
-its state machine in ``Control.rct`` only enters the idle state. The proposed
-patch completes the path from the simulated sensor through Adaptation
-and back to the simulated movement interface.
+its state machine in ``Control.rct`` only enters the idle state. Direct
+validation through Control is blocked with the current model. The
+Compose smoke test exercises Adaptation through the bridge.
+
+The following describes behavior the upstream model would need to define
+before a direct test could validate it.
 
 1. In the idle state, receive ``Sensors.lidar`` as ``Seq(real)``. Put the
    sequence in a ``LaserScan`` record with the sensor's configured angular
@@ -19,10 +23,9 @@ and back to the simulated movement interface.
    happens when a new plan arrives during a spin, and how the simulator
    confirms that it applied or completed the plan.
 
-Keep the existing ``Turtlebot.rct`` connections. Generate platform
-bindings for the sensor and movement ports, and have the simulator
-implement the same native rpclpy contract. The acceptance test should
-regenerate the code, start the services with the bridge stopped, and
-observe a scan pass through Control into Adaptation. It should then
-verify that Control receives the resulting spin plan, that the simulator
-executes all of its commands, and that a later scan reflects the movement.
+The direct test would also require generated platform bindings for the
+sensor and movement ports and a simulator that implements the same native
+rpclpy contract. With the bridge stopped, the test would check that a scan
+passes through Control to Adaptation, that Control receives the resulting
+spin plan, and that the simulator executes the plan and produces a scan
+that reflects the movement.
