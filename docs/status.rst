@@ -15,14 +15,16 @@ Assessment as of 8 December 2026.
      - The SSH checkout and subsequent pull succeeded. The private model
        checkout is ignored by Git.
    * - Convert RoboChart to AADL
-     - Verified with a missing import
-     - RoboTransform exported the TurtleBot AADL bundle. The upstream
-       checkout lacks ``sequence_toolkit.rct``, so the export proceeds
-       with that import unresolved.
+     - Verified with a built-in import warning
+     - RoboTransform exported the TurtleBot AADL bundle and reported
+       that it could not find a standalone file for the built-in
+       RoboChart package ``sequence_toolkit``.
    * - Generate Python from AADL
      - Verified
      - Both the exported AADL directory and JSON model produced Python
-       that compiled. The simulator run uses the directory input.
+       that compiled. The simulator run uses the directory input. The
+       generated Python simulates the built-in sequence toolkit functions
+       used by the navigation model.
    * - Send simulator lidar scans to the app
      - Verified
      - An occluded scan reached the generated Monitor through Redis.

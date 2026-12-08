@@ -23,9 +23,10 @@ AADL files, trace files, and ``model.aadl.json`` to ``output/aadl``. Use
 ``--model`` to select another root model or ``--output`` to change the output
 directory.
 
-The upstream models import ``sequence_toolkit.rct``, which is missing from
-the pulled folder. RoboTransform reports the missing import and generates
-the bundle from the available models.
+The models import ``sequence_toolkit``, a built-in RoboChart package.
+RoboTransform reports that it cannot find ``sequence_toolkit.rct`` in the
+pulled folder and still generates AADL. The generated Python simulates the
+sequence toolkit functions used by the navigation model.
 
 Python output
 -------------
