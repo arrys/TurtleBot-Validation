@@ -70,12 +70,11 @@ Validation with read-only RoboChart
 * **Simulator to Adaptation and back via the bridge — verified.** An
   occluded scan triggers a plan and the simulator enters spin mode.
   Control is outside this test path.
-* **Simulator to Control over native rpclpy — pending.** Once the
-  simulator and generated app expose matching native platform endpoints,
-  a test can verify that the lidar input reaches Control and that no
-  ``laserScan`` event follows. The test runs with the bridge stopped and
-  sends the native payload unchanged. The upstream Control state machine
-  has no handler to continue the scan-to-motion path.
+* **Simulator to Control over native rpclpy — verified at the process
+  input.** The simulator sent its original lidar sequence directly on
+  the modeled platform port, and the generated Control process recorded
+  it unchanged. The bridge was stopped. The Control state machine
+  remained idle and emitted neither ``laserScan`` nor a spin command.
 
 Minor issues
 ------------

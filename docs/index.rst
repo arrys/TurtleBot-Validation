@@ -107,6 +107,31 @@ generated plan. Logs go in ``output/simulator-smoke``.
    uv run --locked --group sim python tests/simulator_smoke.py output/lidar-simulator/dash_turtlebotsim.py
    docker stop turtlebot-smoke-redis
 
+Test the native lidar input
+---------------------------
+
+Regenerate the AADL and Python files and stop any running Compose stack.
+Start the simulator in native mode with the bridge omitted.
+
+.. code-block:: bash
+
+   TURTLEBOT_NATIVE_LIDAR=1 docker compose up --build redis app simulator
+
+The simulator publishes its original lidar sequence to the generated
+platform port using rpclpy. The message ends at the Control process input.
+The read-only Control state machine stays idle. Use the dashboard's
+occlusion toggle and random walk to produce scans.
+
+To check the boundary automatically, stop Compose and run the native smoke
+test. It checks that Control receives the same sequence, remains idle,
+and produces no scan or spin output.
+
+.. code-block:: bash
+
+   docker run --rm -d --name turtlebot-native-redis -p 127.0.0.1:6379:6379 redis:7.4-alpine
+   uv run --locked --group sim python tests/native_lidar_smoke.py output/lidar-simulator/dash_turtlebotsim.py
+   docker stop turtlebot-native-redis
+
 Build the docs
 --------------
 

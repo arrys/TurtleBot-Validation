@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from redis import Redis
+from rpclpy.node import Node
 
 
 SCAN_TOPIC = "/Scan"
@@ -29,7 +30,7 @@ class _SpinPlanReader(pickle.Unpickler):
         raise pickle.UnpicklingError(f"Unexpected class in spin plan: {module}.{name}")
 
 
-def load_dashboard(path: Path):
+def _import_dashboard(path: Path):
     # The upstream checkout still imports the old RPIO source-tree path.
     manager = importlib.import_module("rpclpy.CommunicationManager")
     sys.modules["rpio.clientLibraries.rpclpy.CommunicationManager"] = manager
@@ -37,7 +38,11 @@ def load_dashboard(path: Path):
     simulator = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = simulator
     spec.loader.exec_module(simulator)
+    return simulator
 
+
+def load_dashboard(path: Path):
+    simulator = _import_dashboard(path)
     # The simulator's wire format uses degrees, but navigation adds the angle
     # to the radian heading returned by atan2.
     handle_spin = simulator.on_spin_config_message
@@ -58,13 +63,42 @@ def load_dashboard(path: Path):
     return simulator
 
 
+def load_native_dashboard(path: Path, app: Path):
+    """Publish the simulator's lidar sequence directly on the modeled platform port."""
+    configs = [entry["config"] for entry in json.loads((app / "config.json").read_text()).values()]
+    config, port = _port(configs, "messageIn", "Port_Turtlebot_Turtlebot_Platform_lidar")
+    sys.path.insert(0, str(app.resolve()))
+    source_frame = getattr(importlib.import_module("rpio_knowledge"), port["class"])
+    simulator = _import_dashboard(path)
+    publisher = Node(config)
+    sample_scan = simulator.sim.publish_scan
+
+    def publish_scan():
+        # The legacy client is absent in this mode. The upstream method samples
+        # the sensor and leaves the original sequence on the simulator.
+        sample_scan()
+        frame = source_frame(port["scope"])
+        frame.value = simulator.sim.lidar_data
+        publisher.write_knowledge(frame)
+        publisher.publish_message(port["topic"], {"knowledge": frame.name})
+
+    simulator.sim.publish_scan = publish_scan
+    Node.start(publisher)
+    return simulator, publisher
+
+
 def dashboard() -> None:
     parser = argparse.ArgumentParser(description="Run the upstream TurtleBot lidar dashboard.")
     parser.add_argument("path", type=Path, help="Path to the upstream dash_turtlebotsim.py file.")
     args = parser.parse_args()
     if not args.path.is_file():
         parser.error(f"Simulator file not found: {args.path}")
-    simulator = load_dashboard(args.path)
+    if os.environ.get("TURTLEBOT_NATIVE_LIDAR") == "1":
+        simulator, publisher = load_native_dashboard(args.path, Path("output/python"))
+        stop = publisher.shutdown
+    else:
+        simulator = load_dashboard(args.path)
+        stop = simulator.client.stop
     try:
         simulator.app.run(
             host=os.environ.get("DASH_HOST", "127.0.0.1"),
@@ -72,7 +106,7 @@ def dashboard() -> None:
             debug=False,
         )
     finally:
-        simulator.client.stop()
+        stop()
 
 
 def _port(configs, direction, name):

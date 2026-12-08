@@ -44,8 +44,15 @@ services:
     <<: *runtime
     environment:
       DASH_HOST: "0.0.0.0"
+      TURTLEBOT_NATIVE_LIDAR: "${TURTLEBOT_NATIVE_LIDAR:-0}"
     command: ["python", "-c", "from turtlebot_validation.simulator import dashboard; dashboard()", "/simulator/dash_turtlebotsim.py"]
     volumes:
+      - type: bind
+        source: ./output/python
+        target: /app/output/python
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: ./output/lidar-simulator
         target: /simulator
