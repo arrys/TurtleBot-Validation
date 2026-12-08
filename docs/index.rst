@@ -9,6 +9,7 @@ Convert the TurtleBot RoboChart model to AADL and then to Python with `RoboTrans
 
    status
    control-patch
+   race-condition
 
 Run these commands from the repository root in WSL. You need uv and SSH
 access to the model and converter repositories.
