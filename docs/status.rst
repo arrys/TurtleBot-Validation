@@ -46,10 +46,11 @@ Assessment as of 8 December 2026.
        produced a spin plan that reached the simulator. The generated
        app is mounted read-only and can be regenerated separately.
    * - Run directly through Control
-     - Pending
-     - See the :doc:`proposed Control patch <control-patch>`. The direct
-       path also needs matching native rpclpy platform endpoints in the
-       generated app and simulator.
+     - Blocked by the upstream model
+     - The RoboChart inputs are read-only for this project, and the
+       upstream Control state machine has no scan or spin handler. See
+       :doc:`the Control limitation <control-patch>` for the behavior a
+       direct test would require.
    * - Validate navigation more broadly
      - Pending
      - The smoke test covers one simulator scenario. Navigation across
