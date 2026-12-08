@@ -61,6 +61,22 @@ CI checks the Compose configuration, builds the runtime image, and builds
 the Sphinx docs. The simulator smoke test runs locally because the model
 and simulator checkouts and the RoboTransform dependency need SSH access.
 
+Validation with read-only RoboChart
+-----------------------------------
+
+* **RoboChart to AADL to Python — verified.** The upstream model can be
+  regenerated through both stages. The AADL preserves the lidar sequence
+  type, and the generated Python compiles and starts.
+* **Simulator to Adaptation and back via the bridge — verified.** An
+  occluded scan triggers a plan and the simulator enters spin mode.
+  Control is outside this test path.
+* **Simulator to Control over native rpclpy — pending.** Once the
+  simulator and generated app expose matching native platform endpoints,
+  a test can verify that the lidar input reaches Control and that no
+  ``laserScan`` event follows. The test runs with the bridge stopped and
+  sends the native payload unchanged. The upstream Control state machine
+  has no handler to continue the scan-to-motion path.
+
 Minor issues
 ------------
 
