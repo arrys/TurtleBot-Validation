@@ -41,6 +41,11 @@ and the `Navigation Case Study Realisation
 Run with the lidar simulator
 ----------------------------
 
+.. figure:: _static/screenshots/dashboard.png
+   :alt: TurtleBot4 simulator dashboard with controls, the robot map, and a full lidar scan
+
+   The dashboard with lidar occlusion off.
+
 Generate the AADL and Python files with the commands above. Then install
 the simulator dependencies and check out the simulator revision used by
 the integration test. This needs SSH access to the simulator repository.
@@ -66,6 +71,16 @@ scans. When the generated app accepts an adaptation plan, the bridge
 prints ``Sent generated spin plan`` and the dashboard switches to spin mode.
 Stop the three commands with Ctrl+C, then run
 ``docker stop turtlebot-validation-redis``.
+
+.. figure:: _static/screenshots/occluded-navigation.png
+   :alt: Simulator dashboard with lidar occlusion enabled and a route on the map
+
+   Random walk gives the simulator a route and produces scans along the way.
+
+.. figure:: _static/screenshots/lidar-scan.png
+   :alt: Polar lidar chart with readings visible in only a small sector
+
+   With global occlusion enabled, only a small sector returns visible readings.
 
 The bridge feeds scans into the generated Adaptation input because the
 model's Control state machine has no scan handler. It sends the generated
