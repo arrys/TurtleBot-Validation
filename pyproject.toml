@@ -5,13 +5,14 @@ build-backend = "uv_build"
 [project]
 name = "turtlebot-validation"
 version = "0.1.0"
-description = "Convert the TurtleBot RoboChart models to AADL."
+description = "Convert the TurtleBot RoboChart models to AADL and Python."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = ["robotransform==0.1.8", "textx>=4.2.3,<5"]
 
 [project.scripts]
 turtlebot-to-aadl = "turtlebot_validation.cli:main"
+turtlebot-to-python = "turtlebot_validation.cli:to_python"
 
 [dependency-groups]
 doc = ["sphinx", "sphinx-rtd-theme"]
