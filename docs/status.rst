@@ -62,3 +62,11 @@ which carries a knowledge reference. The simulator publishes raw JSON on
 ``/Scan``. The bridge handles this mismatch in Compose. A direct test
 with the bridge stopped showed that the generated app did not consume
 the simulator scan.
+
+**Spin configuration interface mismatch.** RoboChart declares the typed
+event ``spinConfig : SpinConfig`` in ``Adaptation.rct`` and ``Control.rct``.
+The wrapper module in ``Turtlebot.rct`` connects it from Adaptation to
+Control. The generated Execute node publishes an rpclpy knowledge
+reference on its scoped ``spinConfig`` topic. The simulator listens on
+``/spin_config`` for a JSON command list. The Compose bridge converts
+the generated output to the simulator's topic and message format.
