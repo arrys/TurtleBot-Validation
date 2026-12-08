@@ -6,6 +6,9 @@ build-backend = "uv_build"
 name = "turtlebot-validation"
 version = "0.1.0"
 description = "Convert the TurtleBot RoboChart models to AADL and Python."
+authors = [
+    {name = "Arkadiusz Michał Ryś", email = "Arkadiusz.Michal.Rys@gmail.com"},
+]
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = ["robotransform==0.1.8", "textx>=4.2.3,<5"]
