@@ -66,7 +66,11 @@ def dashboard() -> None:
         parser.error(f"Simulator file not found: {args.path}")
     simulator = load_dashboard(args.path)
     try:
-        simulator.app.run(host="127.0.0.1", port=int(os.environ.get("DASH_PORT", "8050")), debug=False)
+        simulator.app.run(
+            host=os.environ.get("DASH_HOST", "127.0.0.1"),
+            port=int(os.environ.get("DASH_PORT", "8050")),
+            debug=False,
+        )
     finally:
         simulator.client.stop()
 

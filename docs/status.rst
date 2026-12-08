@@ -1,0 +1,50 @@
+Validation status
+=================
+
+Assessment as of 8 December 2026.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 23 19 58
+
+   * - Step
+     - Status
+     - Evidence and limits
+   * - Fetch the RoboChart models
+     - Verified
+     - The SSH checkout and subsequent pull succeeded. The private model
+       checkout is ignored by Git.
+   * - Convert RoboChart to AADL
+     - Verified with a missing import
+     - RoboTransform exported the TurtleBot AADL bundle. The upstream
+       checkout lacks ``sequence_toolkit.rct``, so the export proceeds
+       with that import unresolved.
+   * - Generate Python from AADL
+     - Verified
+     - Both the exported AADL directory and JSON model produced Python
+       that compiled. The simulator run uses the directory input.
+   * - Send simulator lidar scans to the app
+     - Verified
+     - An occluded scan reached the generated Monitor through Redis.
+       The bridge uses the Adaptation input because the generated
+       Control state machine has no scan handler.
+   * - Plan and apply an adaptation
+     - Verified for global occlusion
+     - The generated app detected the anomaly, planned a spin, accepted
+       it, and sent it to the simulator. The simulator switched to spin
+       mode and uses the first command as its waypoint sweep.
+   * - Run the simulator stack
+     - Verified with Docker Compose
+     - Redis, the generated app, the bridge, and the dashboard started
+       together. Turning on occlusion and random walk in the dashboard
+       produced a spin plan that reached the simulator. The generated
+       app is mounted read-only and can be regenerated separately.
+   * - Validate navigation more broadly
+     - Pending
+     - The smoke test covers one simulator scenario. Navigation across
+       other occlusion patterns, real robot behavior, and correspondence
+       with the original RoboChart semantics remain unverified.
+
+CI checks the Compose configuration, builds the runtime image, and builds
+the Sphinx docs. The simulator smoke test runs locally because the model
+and simulator checkouts and the RoboTransform dependency need SSH access.

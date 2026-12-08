@@ -1,0 +1,54 @@
+x-runtime: &runtime
+  image: turtlebot-validation-runtime
+  build: .
+  # RoboTransform's generated Redis settings point to localhost.
+  network_mode: service:redis
+  depends_on:
+    redis:
+      condition: service_healthy
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "127.0.0.1:8050:8050"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+
+  app:
+    <<: *runtime
+    command: ["python", "output/python/main.py"]
+    volumes:
+      - type: bind
+        source: ./output/python
+        target: /app/output/python
+        read_only: true
+        bind:
+          create_host_path: false
+
+  bridge:
+    <<: *runtime
+    command: ["python", "-c", "from turtlebot_validation.simulator import main; main()"]
+    volumes:
+      - type: bind
+        source: ./output/python
+        target: /app/output/python
+        read_only: true
+        bind:
+          create_host_path: false
+
+  simulator:
+    <<: *runtime
+    environment:
+      DASH_HOST: "0.0.0.0"
+    command: ["python", "-c", "from turtlebot_validation.simulator import dashboard; dashboard()", "/simulator/dash_turtlebotsim.py"]
+    volumes:
+      - type: bind
+        source: ./output/lidar-simulator
+        target: /simulator
+        read_only: true
+        bind:
+          create_host_path: false

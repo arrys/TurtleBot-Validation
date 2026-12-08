@@ -4,6 +4,11 @@ TurtleBot Validation
 Convert the TurtleBot RoboChart model to AADL and then to Python with `RoboTransform
 <https://github.com/arrys/RoboTransform>`_.
 
+.. toctree::
+   :maxdepth: 1
+
+   status
+
 Run these commands from the repository root in WSL. You need uv and SSH
 access to the model and converter repositories.
 
@@ -46,31 +51,29 @@ Run with the lidar simulator
 
    The dashboard with lidar occlusion off.
 
-Generate the AADL and Python files with the commands above. Then install
-the simulator dependencies and check out the simulator revision used by
-the integration test. This needs SSH access to the simulator repository.
+Generate the AADL and Python files with the commands above. From the
+repository root in WSL, check out the simulator once over SSH.
 
 .. code-block:: bash
 
-   uv sync --locked --group sim
    git clone git@github.com:saharnn96/Turtlebot_LidarOcclusion_Simulator.git output/lidar-simulator
    git -C output/lidar-simulator checkout --detach cad7010f3fa0df63a4cc3a110d1834a947e94e7e
-   docker run --rm -d --name turtlebot-validation-redis -p 127.0.0.1:6379:6379 redis:7.4-alpine
 
-Run one command per terminal from the repository root.
+Start Redis, the generated app, the bridge, and the dashboard with
+Docker Compose.
 
 .. code-block:: bash
 
-   uv run --no-sync python output/python/main.py
-   uv run --no-sync turtlebot-bridge
-   uv run --no-sync turtlebot-simulator output/lidar-simulator/dash_turtlebotsim.py
+   docker compose up --build
 
 Open the dashboard at ``http://127.0.0.1:8050``. Turn on lidar occlusion
 and start a route on the map or enable random walk so the simulator sends
 scans. When the generated app accepts an adaptation plan, the bridge
 prints ``Sent generated spin plan`` and the dashboard switches to spin mode.
-Stop the three commands with Ctrl+C, then run
-``docker stop turtlebot-validation-redis``.
+Press Ctrl+C to stop the stack. Run ``docker compose down`` to remove its
+containers. To regenerate the app, stop the stack, rerun the model
+conversion commands, and start Compose again. Compose mounts the
+generated files read-only, so updated files are picked up on startup.
 
 .. figure:: _static/screenshots/occluded-navigation.png
    :alt: Simulator dashboard with lidar occlusion enabled and a route on the map
@@ -91,14 +94,16 @@ in this project's source tree, so you can regenerate ``output/python``.
 Test the round trip
 ~~~~~~~~~~~~~~~~~~~
 
-With Redis running and the three terminal commands stopped, run the smoke
-test. It starts the generated app and bridge, publishes an occluded scan
+With the Compose stack stopped, run the host smoke test. It starts the
+generated app and bridge, publishes an occluded scan
 from the upstream simulator, and checks that the simulator applies the
 generated plan. Logs go in ``output/simulator-smoke``.
 
 .. code-block:: bash
 
-   uv run --no-sync python tests/simulator_smoke.py output/lidar-simulator/dash_turtlebotsim.py
+   docker run --rm -d --name turtlebot-smoke-redis -p 127.0.0.1:6379:6379 redis:7.4-alpine
+   uv run --locked --group sim python tests/simulator_smoke.py output/lidar-simulator/dash_turtlebotsim.py
+   docker stop turtlebot-smoke-redis
 
 Build the docs
 --------------
@@ -107,4 +112,4 @@ Run the Sphinx build from the repository root.
 
 .. code-block:: bash
 
-   uv run --locked --group doc sphinx-build -W -b html docs docs/_build/html
+   uv run --locked --only-group doc sphinx-build -W -b html docs docs/_build/html
